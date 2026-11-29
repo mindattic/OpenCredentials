@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "kind": "tool",
+  "tagline": "Find leaked credentials on GitHub. Tell the owner. Check back.",
+  "summary": "OpenCredentials is a public-service scanner that finds API keys, connection strings and private keys exposed in public GitHub repositories, discloses each leak privately to the owner, and measures whether it gets fixed, without ever storing the secret.",
+  "pitchTitle": "A polite third party for every leaked key",
+  "pitch": [
+    "Provider secret scanning catches some leaks. The rest sit in public repositories until someone with worse intentions finds them. OpenCredentials closes that gap: it searches public GitHub for credential patterns, tells the repo owner, and keeps checking until the leak is gone.",
+    "It is built so that running it never makes things worse. Each raw match is hashed with SHA-256 and dropped inside the same function; it is never written to disk, logged or returned. Nothing is ever tested against a provider API. A notice carries only the fingerprint and a short scheme prefix, and it goes out as a **private vulnerability report** first, falling back to a public courtesy issue only when the repository has private reporting switched off.",
+    "False positives are treated as real harm. Every exposure type starts with auto-inform off, so nothing is sent to anyone until a human has reviewed the findings and switched a category on, or pressed Send on a single finding.",
+    "Along the way it produces research numbers for free: leak rate per provider, time to remediate, check-backs until fixed and notice-to-fix conversion all fall out of ordinary runs. The project began as a Masters-thesis dataset on LLM API key prevalence and follows the hash-and-discard method of the NDSS 2019 study *How Bad Can It Git?*"
+  ],
+  "audience": [
+    { "title": "Security researchers", "text": "Measure credential leakage across providers with a method that never retains or validates a secret." },
+    { "title": "Students and thesis writers", "text": "Collect leak-rate and remediation data with an audit trail of every notice sent and every recheck made." },
+    { "title": "Open-source good citizens", "text": "Run a scanner that tells people about their mistakes quietly and checks that they fixed them." }
+  ],
+  "features": [
+    { "title": "Four exposure types", "text": "API keys, database connection strings with inline credentials, PEM private keys and, opt-in only, plaintext password literals, each a row in an `ExposureTypes` catalog." },
+    { "title": "Broad provider coverage", "text": "Patterns for LLM and cloud API keys, AWS access keys, GitHub tokens, Stripe, Slack, Discord, Twilio, SendGrid, Mailgun, npm, PyPI, DigitalOcean, Shopify and Square, plus Postgres, MySQL, MongoDB and Redis URIs." },
+    { "title": "Hash and discard", "text": "The raw match lives in one local variable just long enough to compute its SHA-256 and scheme prefix. Non-retention is enforced in code, in `ScanContent`." },
+    { "title": "Advisory-first disclosure", "text": "A private vulnerability report is tried first. Only when GitHub says private reporting is unavailable does it open a courtesy issue; any other failure is retried privately, never escalated to public." },
+    { "title": "Review before anything is sent", "text": "Every category starts with auto-inform off. Switch a whole category on after review, or send notices one finding at a time." },
+    { "title": "Remediation tracking", "text": "Every pass re-fetches earlier findings to see whether the fingerprint is still there, so time-to-remediate and check-backs-until-fixed are measured, not guessed." },
+    { "title": "A live review UI", "text": "A Blazor Server app with a live findings table and per-row Send button, KPI and chart views of leaks and fixes, and scanner pause, resume and heartbeat controls." },
+    { "title": "Runs unattended", "text": "A headless loop absorbs GitHub rate limits through Retry-After, reset headers and back-off, never crashing on a 403, and obeys pause requests from the web UI." },
+    { "title": "Race-safe by design", "text": "The CLI and the web app share one SQL Server database; several scanners can run at once, coordinated through a single `ScannerControl` row." }
+  ],
+  "stepsTitle": "Scan, notify, recheck",
+  "steps": [
+    { "title": "Scan", "text": "Query GitHub Code Search for each pattern, fetch the matching public files, run the regexes and store only metadata and fingerprints." },
+    { "title": "Review", "text": "Open the review UI, look over the findings and decide which categories are trustworthy enough to auto-inform." },
+    { "title": "Notify", "text": "Disclose unnotified findings, private advisory first, up to a per-run cap, and never twice for the same finding." },
+    { "title": "Recheck", "text": "Re-fetch earlier findings on every pass and record whether the fingerprint is still present until the leak is fixed." }
+  ],
+  "quickstart": {
+    "title": "One pass, then review",
+    "text": "The .NET 9 SDK, a SQL Server database and a fine-grained GitHub token with public-repo read. Nothing is sent to anyone until you turn on auto-inform or press Send.",
+    "lang": "powershell",
+    "code": "git clone https://github.com/mindattic/OpenCredentials.git\ncd OpenCredentials\ndotnet build OpenCredentials.sln -c Release\n$env:GITHUB_TOKEN = \"<YOUR_GITHUB_TOKEN>\"\ndotnet run --project v2/Cli -- --headless\n.\\run.bat"
+  },
+  "stack": ["C#", ".NET 9", "Blazor Server", "EF Core", "SQL Server", "GitHub API"],
+  "ecosystem": {
+    "text": "OpenCredentials resolves its GitHub token through MindAttic.Vault, so the scanner's own credential never lives in the repo, and it deploys and runs through the same run menu as every other MindAttic app.",
+    "related": [
+      { "name": "MindAttic.Vault", "text": "Resolves the scanner's GitHub token" },
+      { "name": "MindAttic.Agency", "text": "The shared deploy and run tooling" }
+    ]
+  },
+  "status": {
+    "stage": "Active development",
+    "headline": "Working toward OpenCredentials 1.0: a verified local scanner",
+    "text": "Scanning, advisory-first disclosure, rechecks and the review UI are built, and two bug hunts have hardened the claims and error handling. An NUnit suite already covers disclosure routing, the auto-inform gate and every detection pattern. The milestone moves the app fully onto a local SQL Server database and proves the remaining safety laws, non-retention, review before disclosure and race-safe claims, with tests.",
+    "milestone": "OpenCredentials 1.0: a local scanner whose non-retention and review-before-disclosure laws are proven by tests."
+  },
+  "callToAction": "Help close the leaks"
+}
