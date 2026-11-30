@@ -34,7 +34,7 @@ fallback) and rechecks remediation; a Blazor Server review UI shares the same da
 | Priority | Epic (ticket) | What it delivers | Features |
 |---|---|---|---|
 | 900 | OC-T55 Local SQL database | The app runs on local SQL Server, docs say so, deployed build verified, no third-party leak data in the repo | OC-T57 Local database default (990), OC-T58 Deployed end-to-end run (980), OC-T66 No third-party leak data in the repo (970) |
-| 800 | OC-T56 Invariant test coverage | RFC 0001 finished: every law proven by tests; 1.0 polished and signed off | OC-T59 Non-retention and scan pass (890), OC-T60 Persistence and concurrency (880), OC-T61 Disclosure and remediation (870), OC-T67 Polish and release 1.0 (860) |
+| 800 | OC-T56 Scanner promises proven | RFC 0001 finished: every law proven by tests; 1.0 polished and signed off | OC-T59 Non-retention and scan pass (890), OC-T60 Persistence and concurrency (880), OC-T61 Disclosure and remediation (870), OC-T67 Polish and release 1.0 (860) |
 
 This milestone is the finished product; the whole product, built and unbuilt, is in [SPEC.md](SPEC.md).
 

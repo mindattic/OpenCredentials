@@ -10,6 +10,8 @@ status: living
 > in the tree. [`RELEASE.md`](RELEASE.md) says which part of this the current milestone delivers.
 
 ## 1. Product definition
+
+**Place in the ecosystem:** A product (App) in `docs/ECOSYSTEM.md` §2.2: a public-service credential-leak scanner.
 OpenCredentials is a local, public-service credential-leak pipeline for the owner. The `opencreds` CLI scans public
 GitHub Code Search for exposed credentials, keeps only a SHA-256 fingerprint and the provider's public prefix,
 optionally discloses each leak to the leaker (a private vulnerability report first, a courtesy issue as the
@@ -93,7 +95,7 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - **Task: Remove screenshots naming leaking repos** — OC-T64. Given the public repo, then no screenshot, report or data
   names a real third-party repo that leaks a secret; the brochure uses redacted or synthetic images.
 
-### E7. Invariant test coverage — OC-T56 — MS-24
+### E7. Scanner promises proven — OC-T56 — MS-24
 #### F7.1 Non-retention and scan pass — OC-T59 — MS-24
 - **Task: Fingerprint and ScanContent tests** — OC-T3. Given a match, then no Finding field contains the raw key.
 - **Task: Scan pass tests** — OC-T4. Given a failed fetch, then the claim is released and the file is retried next pass.
@@ -117,6 +119,7 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 - **Secrets:** the GitHub token and connection string resolve through MindAttic.Vault (OC-LAW-6); none in the repo.
 
 ## 6. Interfaces and dependencies
+- **Platform concerns** (docs/ECOSYSTEM.md §2.1): Credentials and settings: MindAttic.Vault. Documents: MindAttic.Export (the HTML report). Shipping: the shared run menu.
 - **Uses:** GitHub Code Search and Contents APIs, GitHub private vulnerability reporting and Issues, local SQL Server,
   MindAttic.Vault (settings app), MindAttic.Export (HTML report), the shared deploy-lib run menu.
 - **Used by:** nobody; it is a standalone local tool.
@@ -129,3 +132,4 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, USER_STORIES, RFC 0001, the charter, code and ticket history. MS-24 is the finished product; the charter's out-of-scope items are permanent and moved to §2.2. OC-T64 (screenshots naming leaking repos) joined MS-24. | MAT-T383 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 1 renamed (OC-T56), 0 buckets dissolved, 10 requires added (0 cross-repo), 0 platform re-points | MAT-T470 |
