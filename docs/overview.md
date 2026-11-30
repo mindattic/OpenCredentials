@@ -18,6 +18,12 @@ Public-service credential-leak detection for GitHub: find exposed API keys and c
 
 OpenCredentials runs on your own machine against public GitHub; there is no hosted instance. Build it and open the review UI with `.\run.bat`.
 
+## Scope
+
+The complete product, every epic, feature and story built or still to build, is in [SPEC.md](SPEC.md). The finish
+line, milestone MS-24 "OpenCredentials 1.0 verified local scanner", is in [RELEASE.md](RELEASE.md); it is also the
+finished product.
+
 ## Why
 
 - Close the gap between provider secret scanning and nobody at all: a third party that sees the leak, tells the owner politely, and checks back.

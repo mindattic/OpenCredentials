@@ -33,20 +33,15 @@ fallback) and rechecks remediation; a Blazor Server review UI shares the same da
 ## 4. Epics, in priority order
 | Priority | Epic (ticket) | What it delivers | Features |
 |---|---|---|---|
-| 900 | OC-T55 Local SQL database | The app runs on local SQL Server, docs say so, deployed build verified | OC-T57 Local database default (990), OC-T58 Deployed end-to-end run (980) |
-| 800 | OC-T56 Invariant test coverage | RFC 0001 finished: every law proven by tests | OC-T59 Non-retention and scan pass (890), OC-T60 Persistence and concurrency (880), OC-T61 Disclosure and remediation (870) |
+| 900 | OC-T55 Local SQL database | The app runs on local SQL Server, docs say so, deployed build verified, no third-party leak data in the repo | OC-T57 Local database default (990), OC-T58 Deployed end-to-end run (980), OC-T66 No third-party leak data in the repo (970) |
+| 800 | OC-T56 Invariant test coverage | RFC 0001 finished: every law proven by tests; 1.0 polished and signed off | OC-T59 Non-retention and scan pass (890), OC-T60 Persistence and concurrency (880), OC-T61 Disclosure and remediation (870), OC-T67 Polish and release 1.0 (860) |
+
+This milestone is the finished product; the whole product, built and unbuilt, is in [SPEC.md](SPEC.md).
 
 ## 5. Out of scope (not before this milestone)
-- Hosting on Hetzner or any server (OC-T47/48/49) — it is a local tool; Azure is decommissioned and the data
-  stays on local SQL.
-- MindAttic.Log adoption (OC-T22/42/43/44) — a portfolio-wide initiative, not part of this finish line; console
-  output and the HTML report are enough for a local tool.
-- Tests for presentation and plumbing that no law depends on: chart math (VizData), the static HTML report, token
-  resolution order, CLI duration parsing, bUnit page coverage beyond disclosure.
-- Generic sweeps: "run the whole suite", "/simplify cleanup", exhaustive bughunts (two already landed: OC-T31,
-  OC-T32).
-- New providers/patterns, GitHub Research Access, private-repo or non-GitHub sources, credential validation
-  (forbidden by OC-LAW-4), the `v1/` Python scraper.
+- Nothing is deferred. The former out-of-scope items (hosting, MindAttic.Log adoption, tests for plumbing no law
+  depends on, generic sweeps, new providers, Research Access, private or non-GitHub sources, credential validation,
+  the `v1/` scraper) are permanent and listed on SPEC §2.2 "Never in the product".
 
 ## 6. Current verified state
 - Run menu over the shared deploy-lib; Debug and Release deployed to `R:\MindAttic\Apps\OpenCredentials`
@@ -61,3 +56,5 @@ fallback) and rechecks remediation; a Blazor Server review UI shares the same da
 ## 7. Decision record
 - 2026-11-27 — charter drafted from README/BIBLE/RFC 0001/tickets; Legion vote: Approve, 9/9 voters, plurality quorum reached, consensus 1.0; no dissent.
 - Triage: 24 open → done 1 (OC-T53), duplicate 0, wont-do 15, kept 8 (OC-T52 and OC-T20 reworded), +1 new task (OC-T62).
+- 2026-11-30 — MAT-T360 consolidation: 18 open → done 0, superseded 0, wont-do 0, kept 18; spec: built 17,
+  active 13 tasks, next milestones 0 stories (MS-24 is the finished product). OC-T64 joined MS-24 under OC-T66.
