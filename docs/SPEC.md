@@ -132,4 +132,4 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, USER_STORIES, RFC 0001, the charter, code and ticket history. MS-24 is the finished product; the charter's out-of-scope items are permanent and moved to §2.2. OC-T64 (screenshots naming leaking repos) joined MS-24. | MAT-T383 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 1 renamed (OC-T56), 0 buckets dissolved, 10 requires added (0 cross-repo), 0 platform re-points | MAT-T470 |
+| 2026-11-30 | MAT-T462 single-source pass: 1 renamed (OC-T56), 0 buckets dissolved, 10 requires added (0 cross-repo), 0 platform re-points | MAT-T470 |
