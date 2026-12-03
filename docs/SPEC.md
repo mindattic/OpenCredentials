@@ -17,7 +17,7 @@ GitHub Code Search for exposed credentials, keeps only a SHA-256 fingerprint and
 optionally discloses each leak to the leaker (a private vulnerability report first, a courtesy issue as the
 fallback) once a human has switched that category on, and rechecks findings to measure remediation. A Blazor Server
 review UI shares the same local SQL Server database. The finished product is a verified local scanner: running on
-local SQL from `R:\MindAttic\Apps\OpenCredentials`, with every law that makes it safe to leave running proven by
+local SQL from `<Release folder>\OpenCredentials`, with every law that makes it safe to leave running proven by
 tests ([BIBLE.md](BIBLE.md), [RFC 0001](rfc/0001-verification-harness.md)).
 
 ## 2. Scope boundary

@@ -196,7 +196,7 @@ The web app reads `ConnectionStrings:OpenCredentials` from `appsettings.json` (d
 
 ### run.bat
 
-The MindAttic run menu (`run.bat` on a double-click, or `run.ps1`): `1` Redeploy publishes the web UI and the `opencreds` CLI to `R:\MindAttic\Apps\OpenCredentials\Debug` and `\Release`, `2` Run Debug starts the Debug UI in this console (Development environment), `3` Run Release starts the Release UI on its own. Both listen on `https://localhost:50676` and `http://localhost:50677`; open that in a browser. `13` redeploys, then runs Release. It does not start the CLI scanner; run `opencreds.exe` from either folder for that.
+The MindAttic run menu (`run.bat` on a double-click, or `run.ps1`): `1` Redeploy builds Release and deploys the web UI and the `opencreds` CLI to `<Release folder>\OpenCredentials` (`R:\Apps\OpenCredentials` here; what `/release` does), `2` Run Debug builds Debug and starts the UI from the repo's `bin` in this console (Development environment; Debug is never deployed), `3` Run Release starts the deployed UI on its own. Both listen on `https://localhost:50676` and `http://localhost:50677`; open that in a browser. `13` redeploys, then runs Release. It does not start the CLI scanner; run `opencreds.exe` from the deployed folder for that.
 
 ```powershell
 .\run.bat

@@ -15,7 +15,7 @@ fallback) and rechecks remediation; a Blazor Server review UI shares the same da
 
 ## 2. The milestone: OpenCredentials 1.0 — verified local scanner {#milestone}
 - **Milestone:** MS-24, "OpenCredentials 1.0 verified local scanner"
-- **Published means:** internal tool on `R:\MindAttic\Apps\OpenCredentials\Release` (CLI + review UI on
+- **Published means:** internal tool on `<Release folder>\OpenCredentials` (CLI + review UI on
   `http://localhost:50677/`), started from `run.bat`. Not hosted anywhere.
 - **The natural stopping point:** the deployed app runs against the local SQL Server `OpenCredentials` database
   (Azure is gone), and the laws that make it safe to run — non-retention (OC-LAW-1), review before disclosure
@@ -25,7 +25,7 @@ fallback) and rechecks remediation; a Blazor Server review UI shares the same da
 
 ## 3. Done when (acceptance checks)
 1. build — `OpenCredentials.sln` builds clean on main.
-2. exists — `R:\MindAttic\Apps\OpenCredentials\Release` holds the deployed CLI and review UI.
+2. exists — `<Release folder>\OpenCredentials` holds the deployed CLI and review UI.
 3. (tracked by epic OC-T56, not a milestone check) — the NUnit suite in `v2/Tests` covers fingerprinting, the scan pass, Db claims, notify/recheck,
    NoticeService rendering and GitHubClient status mapping, and passes.
 4. signoff — the owner runs a scan pass and opens the review UI against the local SQL database end to end.
