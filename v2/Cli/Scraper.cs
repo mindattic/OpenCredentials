@@ -30,6 +30,18 @@ public sealed class Scraper
         finally { _hb = null; }
     }
 
+    /// <summary>Delay between rechecks (tests set it to zero).</summary>
+    internal TimeSpan RecheckPacing { get; set; } = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>Test entry point: runs only the remediation recheck pass.</summary>
+    internal async Task RunRecheckPassAsync(CancellationToken ct)
+    {
+        using var hb = new Heartbeat("rechecking");
+        _hb = hb;
+        try { await RecheckRemediationsAsync(_db, ct); }
+        finally { _hb = null; }
+    }
+
     public Scraper(
         GitHubClient client,
         Db db,
@@ -381,7 +393,7 @@ public sealed class Scraper
             {
                 hb.WriteLine($"[recheck] {n}/{queue.Count}");
             }
-            await Task.Delay(TimeSpan.FromMilliseconds(500), ct);
+            await Task.Delay(RecheckPacing, ct);
         }
         hb.WriteLine($"[recheck] done ({n} checks)");
     }
