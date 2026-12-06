@@ -29,3 +29,6 @@ obj/
 *.suo
 .vs/
 .claude/quicksave.md
+
+# Internal UI captures name live third-party leaks: never commit (OC-T64).
+screenshots/
