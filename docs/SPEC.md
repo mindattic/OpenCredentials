@@ -89,7 +89,8 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
   then it opens `OpenCredentials` on mindattic-01 through Vault's Databases entry `OpenCredentials` (`app_opencredentials`,
   password sealed per Windows user; M.ORCH-T3203 replaced the local-SQL plan); `--connection`, `OPENCREDS_DB` and the
   Vault Database setting still win, there is no code default, and a missing entry fails with one line naming it.
-- **Task: Docs say local SQL** — OC-T20. Given the docs, then `docs/overview.md` and the BIBLE describe local SQL, not Azure.
+- **Task: Docs say the mindattic-01 database** — OC-T20 — built. Given the docs, then `docs/overview.md`, the BIBLE and
+  RFC 0001 describe `OpenCredentials` on mindattic-01 and how its connection is found, not Azure SQL.
 #### F6.2 Deployed end-to-end run — OC-T58 — MS-24
 - **Task: Verify local end-to-end run** — OC-T62. Given a Redeploy, when one headless pass runs from Release, then
   migrations apply, findings are stored and the review UI shows them.

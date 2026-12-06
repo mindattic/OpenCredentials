@@ -2,7 +2,7 @@
 
 Public-service credential-leak detection for GitHub: find exposed API keys and connection strings, file a courtesy notice with the repo owner, and measure whether the leak gets fixed, without ever storing the secret.
 
-[![.NET 9](https://img.shields.io/badge/.NET-9-512BD4)](https://dotnet.microsoft.com/) [![Blazor Server](https://img.shields.io/badge/UI-Blazor%20Server-5C2D91)](#web-ui) [![Azure SQL](https://img.shields.io/badge/storage-Azure%20SQL-CC2927)](#how-it-works) [![Status active](https://img.shields.io/badge/status-active-2ea44f)](BIBLE.md) [![License none](https://img.shields.io/badge/license-none-lightgrey)](#license)
+[![.NET 9](https://img.shields.io/badge/.NET-9-512BD4)](https://dotnet.microsoft.com/) [![Blazor Server](https://img.shields.io/badge/UI-Blazor%20Server-5C2D91)](#web-ui) [![SQL Server](https://img.shields.io/badge/storage-SQL%20Server%20(mindattic--01)-CC2927)](#database) [![Status active](https://img.shields.io/badge/status-active-2ea44f)](BIBLE.md) [![License none](https://img.shields.io/badge/license-none-lightgrey)](#license)
 
 ```text
                 ┌──────────────────────────────────────────────────┐
@@ -59,7 +59,7 @@ finished product.
 
 ## Quick start
 
-Prerequisites: the .NET 9 SDK, the Azure CLI signed in (`az login`) with an account that can open the `OpenCredentials` database on `sql-mindattic-f65744.database.windows.net` (no local SQL Server is needed), and a fine-grained GitHub PAT with public-repo read (plus `Issues: write` if you want notices filed).
+Prerequisites: the .NET 9 SDK, the MindAttic Vault Databases entry `OpenCredentials` on this machine (it opens the `OpenCredentials` database on mindattic-01 as `app_opencredentials`; see [Database](#database)), and a fine-grained GitHub PAT with public-repo read (plus `Issues: write` if you want notices filed).
 
 ```powershell
 git clone https://github.com/mindattic/OpenCredentials.git
@@ -75,11 +75,11 @@ dotnet run --project v2/Cli -- --headless
 .\run.bat
 ```
 
-The CLI writes findings to the `OpenCredentials` database in Azure SQL and regenerates `findings.htm`. `run.bat` opens the run menu; `3` (Run Release) starts the deployed web UI at `http://localhost:50677/`. Nothing is sent to anyone until you turn on auto-inform for a category or press Send on a finding.
+The CLI writes findings to the `OpenCredentials` database on mindattic-01 and regenerates `findings.htm`. `run.bat` opens the run menu; `3` (Run Release) starts the deployed web UI at `http://localhost:50677/`. Nothing is sent to anyone until you turn on auto-inform for a category or press Send on a finding.
 
 ## How it works
 
-Each invocation runs three phases in order and stores everything in the `OpenCredentials` database in Azure SQL (override with `--connection` or the `OPENCREDS_DB` env var):
+Each invocation runs three phases in order and stores everything in the `OpenCredentials` SQL Server database on mindattic-01 (see [Database](#database) for how it is found and overridden):
 
 1. Scan. Query GitHub Code Search for each pattern's needle, fetch matching files, run the regexes, and store metadata plus the SHA-256 of each match.
 2. Notify. For exposure types with auto-inform on, disclose unnotified findings (private advisory first, courtesy issue as fallback), up to `--max-notices` per run.
@@ -95,8 +95,8 @@ The default mode loops every 60 seconds with an interactive menu; `--headless` d
    │ /recheck    │        │ OpenCredentialsContext (EF)  │        │ /Settings    │
    └──────┬──────┘        └───────────────┬──────────────┘        └──────┬───────┘
           │                               │                              │
-          └──────────────►    Azure SQL `OpenCredentials`    ◄────────┘
-                               (ScannerControl row coordinates pause/resume)
+          └───────► SQL Server `OpenCredentials` on mindattic-01 ◄───────┘
+                    (ScannerControl row coordinates pause/resume)
 ```
 
 Three projects, one solution (`OpenCredentials.sln`):
@@ -156,7 +156,7 @@ dotnet run --project v2/Cli -- --headless --loop 5m
 # Headless one-shot: single pass and exit (CI-friendly)
 dotnet run --project v2/Cli -- --headless
 
-# Override the database (defaults to OpenCredentials in Azure SQL, signed in with your az login)
+# Override the database (defaults to Vault's Databases entry OpenCredentials, on mindattic-01)
 dotnet run --project v2/Cli -- --connection "Server=...;Database=..."
 
 # Opt into PlainTextPassword patterns (high false-positive rate)
@@ -169,7 +169,7 @@ The project's `/scan` agent skill ([.claude/skills/scan/SKILL.md](../.claude/ski
 | --- | --- |
 | `--headless` | No interactive menu. Loops with `--loop`, otherwise runs one pass and exits. Obeys `ScannerControl.RequestedState`, so the web UI can still pause it. |
 | `--loop INTERVAL` | Sleep `INTERVAL` between passes: `60`, `30s`, `5m`, `1h`, `1d`. Rate limits are absorbed internally (Retry-After, then primary reset, then a 60s secondary back-off); the loop never crashes on a 403. Defaults to 60s in long-lived modes. |
-| `--connection "conn-string"` | Override the SQL Server connection. The `OPENCREDS_DB` env var works too. |
+| `--connection "conn-string"` | Override the SQL Server connection for this run. Without it the CLI uses `OPENCREDS_DB`, then the Vault Database setting, then Vault's Databases entry `OpenCredentials` (see [Database](#database)). |
 | `--report PATH` | Output `.htm` report path (default `findings.htm`, regenerated each pass from the full database). |
 | `--max-per-provider N` | Cap per-needle file fetches per pass (default 50). |
 | `--max-rechecks N` | Cap remediation rechecks per run (default 100). |
@@ -192,7 +192,7 @@ Default URLs are `https://localhost:50676` and `http://localhost:50677` (see `v2
 - Visualizations. KPI strip (exposed LLM credentials, filed issues, remediated, percent remediated, average time to remediate, average check-backs until remediated) plus charts: cumulative findings vs notices vs remediations, time-to-remediate distribution, check-backs histogram, by-provider breakdown and remediation-status donut. Same live polling.
 - Settings. Scanner pause and resume (the same `ScannerControl` row the CLI menu uses) plus auto-inform toggles per exposure type. The scanner heartbeat age shows whether the sidecar is alive.
 
-The web app reads `ConnectionStrings:OpenCredentials` from `appsettings.json` (defaults to the `OpenCredentials` database in Azure SQL). Override the notice template with `OpenCredentials:NoticeChannel`, `NoticeTitle` and `NoticeBody`; otherwise the in-code default in [v2/Shared/NoticeService.cs](../v2/Shared/NoticeService.cs) is used.
+The web app opens the same database the CLI does, found the same way (see [Database](#database)); `appsettings.json` names no connection string. The notice template is the Notice title and Notice body settings on the OpenCredentials tab of MindAttic.Vault.Desktop (`OpenCredentials:NoticeChannel`, `NoticeTitle` and `NoticeBody` from an old `appsettings.json` are imported into them once); their defaults are in [v2/Shared/NoticeService.cs](../v2/Shared/NoticeService.cs).
 
 ### run.bat
 
@@ -204,6 +204,18 @@ The MindAttic run menu (`run.bat` on a double-click, or `run.ps1`): `1` Redeploy
 ```
 
 ## Configuration
+
+### Database
+
+The CLI and the web app open one SQL Server database, `OpenCredentials` on mindattic-01, the MindAttic SQL Server reached over the tailnet. There is no code default and no local SQL Server or LocalDB. The connection is the first of these that names one (`OpenCredentialsSettings.ResolveConnection` in [v2/Shared/OpenCredentialsSettings.cs](../v2/Shared/OpenCredentialsSettings.cs)):
+
+1. `--connection "conn-string"` (CLI only).
+2. The `OPENCREDS_DB` env var.
+3. The Database setting on the OpenCredentials tab of MindAttic.Vault.Desktop. Leave it blank to use the entry below; an old LocalDB or Azure SQL value the earlier code seeded counts as blank.
+4. MindAttic Vault's Databases entry `OpenCredentials`: server mindattic-01, database `OpenCredentials`, user `app_opencredentials`, its password read from a passwordFile sealed with DPAPI for your Windows user, so it is never in a settings file or in the repo.
+5. `ConnectionStrings:OpenCredentials` from the host's configuration (a deployed host's environment).
+
+If none names a database, the CLI exits with code 2 and one line saying to add the Databases entry `OpenCredentials` in MindAttic Vault or to set `OPENCREDS_DB` or `--connection`; the web app fails to start with the same line. A connection string is never copied into the plain-text settings file.
 
 ### GitHub PAT
 
@@ -232,7 +244,7 @@ The rate-limit handler respects `Retry-After`, `X-RateLimit-Remaining` and `X-Ra
 | --- | --- | --- |
 | Language | Python | C# on .NET 9 |
 | Status | Reference only; do not run | Current |
-| Storage | SQLite | SQL Server (Azure SQL by default) |
+| Storage | SQLite | SQL Server (`OpenCredentials` on mindattic-01) |
 | Coverage | LLM keys only | LLM and cloud API keys, GitHub PATs, payment tokens, DB connection strings, PEM private keys, contextual passwords |
 | Disclosure | `disclosure.py` | `NoticeService`: private vulnerability report first, public courtesy issue as fallback |
 | Reporting | `report.py` (static HTML) | Live Blazor Server UI plus `Report.cs` HTML export |
@@ -244,7 +256,7 @@ The rate-limit handler respects `Retry-After`, `X-RateLimit-Remaining` and `X-Ra
 
 Two artifacts at the repo root are not part of the current v2 persistence path:
 
-- `findings.db`, `findings.db-shm`, `findings.db-wal`: a legacy, essentially empty SQLite database from the SQLite era. Current persistence is SQL Server only (Azure SQL by default), configured in [v2/Shared/Settings.cs](../v2/Shared/Settings.cs). They are no longer tracked in git (`.gitignore` excludes `*.db`, `*.db-wal`, `*.db-shm`); a local copy may still exist. Do not treat them as live data.
+- `findings.db`, `findings.db-shm`, `findings.db-wal`: a legacy, essentially empty SQLite database from the SQLite era. Current persistence is SQL Server only (`OpenCredentials` on mindattic-01), resolved in [v2/Shared/OpenCredentialsSettings.cs](../v2/Shared/OpenCredentialsSettings.cs) (see [Database](#database)). They are no longer tracked in git (`.gitignore` excludes `*.db`, `*.db-wal`, `*.db-shm`); a local copy may still exist. Do not treat them as live data.
 - `findings.htm`: a committed historical snapshot of the report that [v2/Cli/Report.cs](../v2/Cli/Report.cs) regenerates on every pass (path set by `--report`). Regenerate it locally by running the CLI; `.gitignore` keeps future regenerations out of git.
 
 ## Project layout
@@ -262,7 +274,8 @@ OpenCredentials/
 │   │   ├── GitHubClient.cs       Search, fetch, refetch, open issue, file private vulnerability report
 │   │   ├── GitHubTokenProvider.cs  MindAttic.Vault + env + legacy resolver
 │   │   ├── Patterns.cs           ProviderPattern[] + ExposureTypes
-│   │   ├── Settings.cs           Azure SQL default + config paths
+│   │   ├── Settings.cs           Connection resolver entry + config paths
+│   │   ├── OpenCredentialsSettings.cs  Vault settings + database resolution
 │   │   └── Migrations/           EF Core migrations
 │   ├── Cli/                      OpenCredentials.Cli (exe: opencreds)
 │   │   ├── Program.cs            Arg parsing, interactive + headless modes
