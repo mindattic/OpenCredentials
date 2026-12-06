@@ -315,7 +315,7 @@ dotnet build OpenCredentials.sln -c Release
 dotnet test OpenCredentials.sln
 ```
 
-`v2/Tests/OpenCredentials.Tests` (NUnit + bUnit) runs against a fake GitHub API (an in-process `HttpMessageHandler`) and an in-memory EF Core database, so no test touches GitHub or a database server. It covers disclosure: advisory-first routing in `NoticeService`, the CLI notify pass and the Findings page Send button, the auto-inform gate, and notice idempotency. Detection, non-retention, remediation and concurrency are not yet test-proven: see [docs/BIBLE.md](BIBLE.md) section 7 and [docs/rfc/0001-verification-harness.md](rfc/0001-verification-harness.md).
+`v2/Tests/OpenCredentials.Tests` (NUnit + bUnit) runs against a fake GitHub API (an in-process `HttpMessageHandler`) and an in-memory EF Core database, so no test touches GitHub or a database server. Coverage by area: detection (`PatternsTests`: every provider pattern with synthetic positives and near-miss negatives, `WithPasswords` composition), non-retention (`ScraperScanContentTests`: fingerprint fields, and no finding field ever holds the raw key), the scan pass (`ScraperRunPassTests`: needle grouping, provider filter, claim/release retry, per-needle cap, commit sha), the `Db` facade (`DbFacadeTests`: upserts, `ClaimScan`/`ReleaseScan`, scanner control, remediation reads, auto-inform), notify and remediation recheck (`ScraperNotifyRecheckTests`), `NoticeService` rendering and disclosure (`NoticeServiceRenderingTests`, `NoticeServiceDisclosureTests`, `NotifyPassTests`, `FindingsPageTests`), `GitHubClient` HTTP status mapping (`GitHubClientHttpTests`) and the Vault settings and database resolution (`LampSettingsTests`). Not yet test-proven: the Review UI pages other than the Findings Send button, the Visualizations math (OC-T9 was closed wont-do), the scanner loop's 403 handling and the headless exit code, so OC-US-D1, D2, D3, E1 and E2 stay 🟡. See [docs/BIBLE.md](BIBLE.md) section 7 and [docs/rfc/0001-verification-harness.md](rfc/0001-verification-harness.md) (done).
 
 ## Limitations
 
@@ -324,7 +324,7 @@ dotnet test OpenCredentials.sln
 - It does not scan private repos, commits behind auth, or GitHub Enterprise.
 - It does not rotate or cycle PATs to evade rate limits.
 - It is not a pentest or offensive-security tool: it does detection, disclosure and measurement only.
-- Its automated tests cover disclosure only so far (see [Testing](#testing)).
+- Its automated tests cover detection, non-retention, disclosure, remediation and the scan claim; the Review UI pages (beyond the Findings Send button), Visualizations, the scanner loop's 403 handling and the headless exit code are not yet test-proven (see [Testing](#testing)).
 
 ## Documentation
 

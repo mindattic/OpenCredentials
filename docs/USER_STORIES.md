@@ -13,14 +13,14 @@ updated: 2026-10-03
 > ✅ done (shipped & tested) · 🟡 partial (shipped, not test-proven) · ⬜ planned.
 > Every ✅ cites the test that proves it. Tests live in
 > [`v2/Tests/OpenCredentials.Tests.csproj`](../v2/Tests/OpenCredentials.Tests.csproj) (fake GitHub API +
-> in-memory EF; `dotnet test OpenCredentials.sln`). They cover disclosure so far; other shipped behavior
-> is 🟡 with the strongest available evidence ([RFC 0001](rfc/0001-verification-harness.md), [OC-§7](BIBLE.md#OC-§7)).
+> in-memory EF; `dotnet test OpenCredentials.sln`). They cover disclosure, detection, non-retention, remediation and the scan claim; the Review UI pages, Visualizations, the scanner loop and the headless exit code stay
+> 🟡 with the strongest available evidence ([RFC 0001](rfc/0001-verification-harness.md), [OC-§7](BIBLE.md#OC-§7)).
 
 ## Epic A — Detection
 
-- **OC-US-A1 🟡** As an operator, I can scan public GitHub for leaked credentials across many providers (LLM, cloud, VCS, payments, comms, DB URIs, private keys), so I find real exposures. *Given a GitHub PAT, When I run `opencreds --headless`, Then it searches each provider needle, fetches matches, and records `Finding` rows.* *(Shipped: `Scraper.RunAsync` + `Patterns.All` in [`v2/Cli/Scraper.cs`](../v2/Cli/Scraper.cs), [`v2/Shared/Patterns.cs`](../v2/Shared/Patterns.cs). No verifying test.)*
-- **OC-US-A2 🟡** As a researcher, the scanner records metadata only and never retains the raw secret, so the project is IRB-defensible ([OC-LAW-1](BIBLE.md#OC-LAW-1)). *Given a match, When it is recorded, Then only SHA-256 + 16-char prefix + length persist.* *(Shipped: `Scraper.Fingerprint`, `rawKey = null!` after hashing. NO automated test asserts non-retention — this invariant is the #1 thing to test.)*
-- **OC-US-A3 🟡** As an operator, I can opt into high-false-positive PlainTextPassword patterns separately, so they never pollute the default scan. *Given `--include-passwords`, When I scan, Then `Patterns.WithPasswords()` is used; otherwise it is not.* *(Shipped: `Patterns.WithPasswords`, gated by the `--include-passwords` flag in [`v2/Cli/Program.cs`](../v2/Cli/Program.cs).)*
+- **OC-US-A1 ✅** As an operator, I can scan public GitHub for leaked credentials across many providers (LLM, cloud, VCS, payments, comms, DB URIs, private keys), so I find real exposures. *Given a GitHub PAT, When I run `opencreds --headless`, Then it searches each provider needle, fetches matches, and records `Finding` rows.* *(Shipped: `Scraper.RunAsync` + `Patterns.All` in [`v2/Cli/Scraper.cs`](../v2/Cli/Scraper.cs), [`v2/Shared/Patterns.cs`](../v2/Shared/Patterns.cs). Verified by `ScraperRunPassTests` (needle grouping, provider filter, claim/release retry, per-needle cap, commit sha, new-finding count) and `PatternsTests` (a synthetic positive and near-miss negatives for every provider pattern).)*
+- **OC-US-A2 ✅** As a researcher, the scanner records metadata only and never retains the raw secret, so the project is IRB-defensible ([OC-LAW-1](BIBLE.md#OC-LAW-1)). *Given a match, When it is recorded, Then only SHA-256 + 16-char prefix + length persist.* *(Shipped: `Scraper.Fingerprint`, `rawKey = null!` after hashing. Verified by `ScraperScanContentTests`: `No_finding_field_contains_the_raw_matched_key`, `Fingerprint_sha256_is_lowercase_hex_of_the_utf8_key`, `Fingerprint_length_is_the_raw_key_length`, `Fingerprint_prefix_is_short_and_never_the_secret_part`.)*
+- **OC-US-A3 ✅** As an operator, I can opt into high-false-positive PlainTextPassword patterns separately, so they never pollute the default scan. *Given `--include-passwords`, When I scan, Then `Patterns.WithPasswords()` is used; otherwise it is not.* *(Shipped: `Patterns.WithPasswords`, gated by the `--include-passwords` flag in [`v2/Cli/Program.cs`](../v2/Cli/Program.cs). Verified by `PatternsTests`: `WithPasswords_adds_exactly_the_PasswordPatterns_on_top_of_All` and `Patterns.All` holding no PlainTextPassword entry; the flag wiring in `Program.cs` itself is not under test.)*
 
 ## Epic B — Disclosure
 
@@ -31,29 +31,29 @@ updated: 2026-10-03
 
 ## Epic C — Remediation tracking
 
-- **OC-US-C1 🟡** As a researcher, each run re-checks existing findings to see if the leak was removed, so I can measure time-to-remediate. *Given prior findings, When the recheck pass runs, Then it re-fetches + re-hashes and writes a `RemediationCheck` (`present`/`removed`/`repo_gone`/`file_gone`).* *(Shipped: `Scraper.RecheckRemediationsAsync`.)*
-- **OC-US-C2 🟡** As an operator, remediation rechecks are capped per run, so a large DB doesn't burn the whole API budget. *Given `--max-rechecks N`, When the pass runs, Then at most N findings are re-checked, stalest first.* *(Shipped: `_maxRechecks` ordering by `CheckedAtUtc`.)*
+- **OC-US-C1 ✅** As a researcher, each run re-checks existing findings to see if the leak was removed, so I can measure time-to-remediate. *Given prior findings, When the recheck pass runs, Then it re-fetches + re-hashes and writes a `RemediationCheck` (`present`/`removed`/`repo_gone`/`file_gone`).* *(Shipped: `Scraper.RecheckRemediationsAsync`. Verified by `ScraperNotifyRecheckTests`: `Recheck_maps_refetch_failures_to_repo_gone_file_gone_and_fetch_failed`, `Recheck_records_present_when_the_stored_key_still_hashes_out_of_the_file`, `Recheck_records_removed_when_no_match_hashes_to_the_stored_key`, `Recheck_skips_findings_whose_latest_status_is_removed_repo_gone_or_blocked`; `GitHubClientHttpTests` pin the `RefetchAsync` status mapping.)*
+- **OC-US-C2 ✅** As an operator, remediation rechecks are capped per run, so a large DB doesn't burn the whole API budget. *Given `--max-rechecks N`, When the pass runs, Then at most N findings are re-checked, stalest first.* *(Shipped: `_maxRechecks` ordering by `CheckedAtUtc`. Verified by `ScraperNotifyRecheckTests`: `Recheck_honors_the_maxRechecks_cap_taking_the_stalest_first`, `Recheck_orders_never_checked_first_then_oldest_checked`.)*
 
 ## Epic D — Review UI (Blazor)
 
 - **OC-US-D1 🟡** As a reviewer, I see a live, paginated table of every finding with notice + remediation status, so I can triage. *(Shipped: [`v2/Blazor/Components/Pages/Findings.razor`](../v2/Blazor/Components/Pages/Findings.razor), 3s live polling.)*
 - **OC-US-D2 🟡** As a researcher, I see KPIs and charts (cumulative findings/notices/remediations, time-to-remediate, by-provider, status donut), so I can report aggregates. *(Shipped: [`v2/Blazor/Components/Pages/Visualizations.razor`](../v2/Blazor/Components/Pages/Visualizations.razor) + [`v2/Blazor/VizData.cs`](../v2/Blazor/VizData.cs).)*
-- **OC-US-D3 🟡** As an operator, I can pause/resume the scanner and toggle per-type auto-inform from the UI, so I control disclosure without restarting the CLI. *(Shipped: [`v2/Blazor/Components/Pages/Settings.razor`](../v2/Blazor/Components/Pages/Settings.razor) writing `ScannerControl` + `SetAutoInform`.)*
+- **OC-US-D3 🟡** As an operator, I can pause/resume the scanner and toggle per-type auto-inform from the UI, so I control disclosure without restarting the CLI. *(Shipped: [`v2/Blazor/Components/Pages/Settings.razor`](../v2/Blazor/Components/Pages/Settings.razor) writing `ScannerControl` + `SetAutoInform`. The `Db` side is proven by `DbFacadeTests` (`SetScannerRequestedState_rejects_anything_but_running_or_paused`, `SetAutoInform_toggles_known_type_and_is_noop_on_unknown`); the Settings page itself has no bUnit test, so this stays 🟡.)*
 
 ## Epic E — Operations
 
 - **OC-US-E1 🟡** As an operator, the scanner loops forever and never crashes on a 403, so it can run unattended ([OC-LAW-3](BIBLE.md#OC-LAW-3)). *(Shipped: `RunLoopAsync` + `GitHubClient.HandleRateLimitAsync`.)*
 - **OC-US-E2 🟡** As a CI user, `--headless` with no `--loop` runs a single pass and exits non-zero on failure, so it is automatable. *(Shipped: one-shot branch in [`v2/Cli/Program.cs`](../v2/Cli/Program.cs).)*
-- **OC-US-E3 🟡** As an operator, multiple scanners can run concurrently against one DB without double-scanning a file ([OC-LAW-5](BIBLE.md#OC-LAW-5)). *(Shipped: atomic `Db.ClaimScan`/`ReleaseScan` via PK uniqueness. Concurrency is asserted by structure, not by a test.)*
+- **OC-US-E3 ✅** As an operator, multiple scanners can run concurrently against one DB without double-scanning a file ([OC-LAW-5](BIBLE.md#OC-LAW-5)). *(Shipped: atomic `Db.ClaimScan`/`ReleaseScan` via PK uniqueness. Verified by `DbFacadeTests.ClaimScan_true_first_false_when_already_claimed`, `ReleaseScan_removes_claim_and_is_noop_when_missing`, and `ScraperRunPassTests` (`A_file_already_claimed_is_skipped_without_a_fetch`, `A_failed_fetch_releases_the_claim_so_the_file_is_retried_next_pass`). The tests claim in sequence over in-memory EF; the cross-process race itself rests on the SQL Server primary key.)*
 
 ## Priority backlog
 
 Dependency-ordered toward a test-proven, IRB-defensible pipeline:
 
-1. ⬜ **Non-retention test** proving `Scraper.Fingerprint`/`ScanContent` emit only fingerprints (OC-US-A2 → ✅).
-2. ⬜ **Pattern-matching tests** with synthetic-key fixtures per provider (OC-US-A1 → ✅).
-3. ⬜ **Remediation status-transition test** over a fake `GitHubClient` (OC-US-C1 → ✅).
-4. ⬜ **Concurrency test** for `ClaimScan` race (OC-US-E3 → ✅).
+1. ✅ **Non-retention test** proving `Scraper.Fingerprint`/`ScanContent` emit only fingerprints (OC-US-A2 → ✅).
+2. ✅ **Pattern-matching tests** with synthetic-key fixtures per provider (OC-US-A1 → ✅).
+3. ✅ **Remediation status-transition test** over a fake `GitHubClient` (OC-US-C1 → ✅).
+4. ✅ **Concurrency test** for `ClaimScan` race (OC-US-E3 → ✅).
 
 ## Tickets
 > Permanent log of every change and fix — this repo's ticket system. Rows are append-only: never

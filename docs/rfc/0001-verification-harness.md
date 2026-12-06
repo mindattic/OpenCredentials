@@ -3,13 +3,13 @@ codex: 1
 project: OpenCredentials
 code: OC
 layer: rfc
-status: in-progress
+status: done
 updated: 2026-12-06
 ---
 
 # RFC 0001 — A verification harness for the non-retention and disclosure invariants
 
-> **Status: in progress** (2026-12-06). The seam and harness are built and run against in-memory EF only, never a database server (the real store is `OpenCredentials` on mindattic-01, [BIBLE §4.4](../BIBLE.md#OC-§4)). Proven: disclosure, auto-inform gate, idempotency, detection patterns (OC-T2), `ScanContent`/`Fingerprint` non-retention (OC-T3), Vault settings and database resolution (OC-T52). Still open: remediation transitions and concurrency claim (OC-T60, OC-T61); this RFC closes with OC-T56.
+> **Status: done** (2026-12-06). The seam and harness are built and run against in-memory EF only, never a database server (the real store is `OpenCredentials` on mindattic-01, [BIBLE §4.4](../BIBLE.md#OC-§4)). Proven: disclosure, auto-inform gate, idempotency, detection patterns (OC-T2), `ScanContent`/`Fingerprint` non-retention (OC-T3), the `RunAsync` scan pass (OC-T4), notify-pass selection and remediation recheck (OC-T5), `GitHubClient` HTTP handling (OC-T6), the `Db` facade including the scan claim (OC-T7), `NoticeService` rendering (OC-T8), Vault settings and database resolution (OC-T52). Closed with OC-T56 and OC-T68.
 
 ## Problem
 
@@ -35,10 +35,10 @@ Pursue **Option 3**. Add a `OpenCredentials.Tests` project that fakes the GitHub
 
 1. **Seam — done:** `GitHubClient` has an internal constructor taking an `HttpMessageHandler`; tests inject a fake GitHub API.
 2. **Harness — done:** [`v2/Tests/OpenCredentials.Tests.csproj`](../../v2/Tests/OpenCredentials.Tests.csproj) (NUnit + bUnit, in-memory EF).
-3. **Invariant tests (medium):** auto-inform gate done; non-retention done (`ScraperScanContentTests`, OC-T3).
-4. **Coverage (medium):** idempotency and patterns (`PatternsTests`, OC-T2) done; remediation and concurrency remain.
+3. **Invariant tests (medium) — done:** auto-inform gate; non-retention (`ScraperScanContentTests`, OC-T3).
+4. **Coverage (medium) — done:** idempotency and patterns (`PatternsTests`, OC-T2); the scan pass (`ScraperRunPassTests`, OC-T4); remediation transitions (`ScraperNotifyRecheckTests`, OC-T5); the claim (`DbFacadeTests`, OC-T7).
 
 ## Graduates into
 
 - [BIBLE §6 — Verified state](../BIBLE.md#OC-§6) (flip evidence from "build only" to test-cited).
-- [USER_STORIES.md](../USER_STORIES.md) — promotes OC-US-A1/A2, B1/B3, C1, E3 from 🟡 to ✅ as each test lands.
+- [USER_STORIES.md](../USER_STORIES.md) — promoted OC-US-A1, A2, A3, C1, C2 and E3 from 🟡 to ✅ as each test landed (B1/B3 were already ✅).
