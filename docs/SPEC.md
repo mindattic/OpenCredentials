@@ -85,8 +85,10 @@ Status is **built** (closed ticket, with evidence) or **MS-n**: the milestone in
 
 ### E6. Local SQL database — OC-T55 — MS-24
 #### F6.1 Local database default — OC-T57 — MS-24
-- **Task: Local SQL default connection** — OC-T52. Given no override, when the CLI or UI starts, then it opens the
-  local SQL Server `OpenCredentials` database with integrated security; `OPENCREDS_DB` and the Vault value still win.
+- **Task: Vault database default connection** — OC-T52, OC-T101 — built. Given no override, when the CLI or UI starts,
+  then it opens `OpenCredentials` on mindattic-01 through Vault's Databases entry `OpenCredentials` (`app_opencredentials`,
+  password sealed per Windows user; M.ORCH-T3203 replaced the local-SQL plan); `--connection`, `OPENCREDS_DB` and the
+  Vault Database setting still win, there is no code default, and a missing entry fails with one line naming it.
 - **Task: Docs say local SQL** — OC-T20. Given the docs, then `docs/overview.md` and the BIBLE describe local SQL, not Azure.
 #### F6.2 Deployed end-to-end run — OC-T58 — MS-24
 - **Task: Verify local end-to-end run** — OC-T62. Given a Redeploy, when one headless pass runs from Release, then

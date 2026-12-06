@@ -28,9 +28,10 @@ builder.Services.AddSingleton<GitHubTokenProvider>();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Settings are edited in MindAttic.Vault.Desktop; today's appsettings values were imported once.
+// Settings are edited in MindAttic.Vault.Desktop; the database is Vault's Databases entry OpenCredentials
+// (mindattic-01) unless OPENCREDS_DB or the Database setting overrides it (OC-T52, OC-T101).
 var settings = OpenCredentialsSettings.Load(builder.Configuration);
-var connectionString = settings.DatabaseConnection;
+var connectionString = OpenCredentialsSettings.ResolveConnection(settings, configuration: builder.Configuration);
 
 builder.Services.AddDbContextFactory<OpenCredentialsContext>(opts =>
     opts.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));

@@ -50,8 +50,8 @@ This milestone is the finished product; the whole product, built and unbuilt, is
   detection pattern (OC-T2, `PatternsTests.cs`).
 - Two bughunts landed (65b779c, 7bda6f2): KeyPrefix keeps only the public prefix, claims released on failures,
   403 handling, loop limit guard. Live-refresh loops survive DB exceptions (OC-T51); invariant report CSS (OC-T50).
-- Known gap: `Settings.DefaultConnectionString` still points at the decommissioned Azure SQL server; README and
-  BIBLE still say Azure SQL (E1 fixes this).
+- The database is Vault's Databases entry `OpenCredentials` on mindattic-01 (OC-T52, OC-T101); no code default.
+  Known gap: README and BIBLE still say Azure SQL (OC-T20 fixes this).
 
 ## 7. Decision record
 - 2026-11-27 — charter drafted from README/BIBLE/RFC 0001/tickets; Legion vote: Approve, 9/9 voters, plurality quorum reached, consensus 1.0; no dissent.

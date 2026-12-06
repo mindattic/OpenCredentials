@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using MindAttic.Vault.Databases;
 using MindAttic.Vault.Paths;
 using MindAttic.Vault.Settings;
 using MindAttic.Vault.Settings.Manifest;
@@ -36,6 +37,7 @@ public class LampSettingsTests
     private string dir = "";
     private JsonSettingsStore<OpenCredentialsSettings> Store() => new(dir);
     private static readonly Func<string, string?> NoEnv = _ => null;
+    private DatabaseRegistry Registry() => new(Path.Combine(dir, "Databases"));
 
     [SetUp]
     public void SetUp() => dir = Path.Combine(Path.GetTempPath(), "opencreds-lamp-" + Guid.NewGuid().ToString("N"));
@@ -50,23 +52,49 @@ public class LampSettingsTests
         new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
     [Test]
-    public void Setting_DatabaseConnection_ImportsRoundTripsAndIsTheDatabaseBothToolsUse()
+    public void Setting_DatabaseConnection_RoundTripsAndOverridesTheVaultEntry()
     {
-        const string today = "Server=.;Database=OC;Trusted_Connection=True";
-        var s = OpenCredentialsSettings.Load(Config(new() { ["ConnectionStrings:OpenCredentials"] = today }), Store(), NoEnv);
-        Assert.That(s.DatabaseConnection, Is.EqualTo(today), "appsettings value imported");
         Store().Update(x => x.DatabaseConnection = "Server=db2;Database=OC");
         var reloaded = OpenCredentialsSettings.Load(null, Store(), NoEnv);
-        Assert.That(OpenCredentialsSettings.ResolveConnection(reloaded, NoEnv), Is.EqualTo("Server=db2;Database=OC"));
-        Assert.That(OpenCredentialsSettings.ResolveConnection(reloaded, v => v == "OPENCREDS_DB" ? "Server=override" : null), Is.EqualTo("Server=override"),
-            "OPENCREDS_DB still overrides for the CLI");
+        Assert.That(OpenCredentialsSettings.ResolveConnection(reloaded, NoEnv, Registry()), Is.EqualTo("Server=db2;Database=OC"));
+        Assert.That(OpenCredentialsSettings.ResolveConnection(reloaded, v => v == "OPENCREDS_DB" ? "Server=override" : null, Registry()),
+            Is.EqualTo("Server=override"), "OPENCREDS_DB still overrides for the CLI");
     }
 
     [Test]
-    public void Setting_DatabaseConnection_ImportsFromTheEnvVarWhenAppSettingsHasNone()
+    public void Setting_DatabaseConnection_IsNeverImportedFromAConnectionStringOrTheEnvVar()
     {
-        var s = OpenCredentialsSettings.Load(Config(new()), Store(), v => v == "OPENCREDS_DB" ? "Server=fromenv" : null);
-        Assert.That(s.DatabaseConnection, Is.EqualTo("Server=fromenv"));
+        var s = OpenCredentialsSettings.Load(Config(new() { ["ConnectionStrings:OpenCredentials"] = "Server=x;Password=secret" }), Store(),
+            v => v == "OPENCREDS_DB" ? "Server=fromenv" : null);
+        Assert.That(s.DatabaseConnection, Is.Empty, "a connection string can carry a password; the settings file is plain text");
+    }
+
+    [Test]
+    public void BlankSetting_OpensTheVaultDatabasesEntryOnMindattic01()
+    {
+        var registry = Registry();
+        registry.Set(OpenCredentialsSettings.DatabaseName,
+            new DatabaseEntry("100.78.183.37", "OpenCredentials") { User = "app_opencredentials", Password = "p", TrustServerCertificate = true });
+        var cs = OpenCredentialsSettings.ResolveConnection(new OpenCredentialsSettings(), NoEnv, registry);
+        Assert.That(cs, Does.Contain("Server=100.78.183.37").And.Contain("Database=OpenCredentials").And.Contain("User ID=app_opencredentials"));
+    }
+
+    [TestCase(@"Server=(localdb)\MSSQLLocalDB;Database=OpenCredentials;Integrated Security=True")]
+    [TestCase("Server=tcp:sql-mindattic-f65744.database.windows.net,1433;Database=OpenCredentials;Authentication=Active Directory Default")]
+    public void RetiredSeededDefault_CountsAsBlank(string seeded)
+    {
+        var registry = Registry();
+        registry.Set(OpenCredentialsSettings.DatabaseName, new DatabaseEntry("100.78.183.37", "OpenCredentials") { User = "app_opencredentials", Password = "p" });
+        Assert.That(OpenCredentialsSettings.ResolveConnection(new OpenCredentialsSettings { DatabaseConnection = seeded }, NoEnv, registry),
+            Does.Contain("100.78.183.37"));
+    }
+
+    [Test]
+    public void NoOverrideAndNoVaultEntry_FailsWithOneLineNamingTheEntry()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            OpenCredentialsSettings.ResolveConnection(new OpenCredentialsSettings(), NoEnv, Registry()));
+        Assert.That(ex!.Message, Does.Contain("'OpenCredentials'").And.Not.Contain("\n"));
     }
 
     [Test]
@@ -108,7 +136,7 @@ public class LampSettingsTests
     public void FreshMachine_SeedsTodaysDefaults()
     {
         var s = OpenCredentialsSettings.Load(Config(new()), Store(), NoEnv);
-        Assert.That(s.DatabaseConnection, Is.EqualTo(Settings.DefaultConnectionString));
+        Assert.That(s.DatabaseConnection, Is.Empty, "no code default: Vault's Databases entry names the database");
         Assert.That(s.ToNotice(), Is.EqualTo(NoticeConfig.Default));
         Assert.That(SettingsManifestFile.TryRead(Path.Combine(dir, SettingsManifest.FileName))!.Find("MindAttic:Settings:OpenCredentials:noticeBody")!.Kind,
             Is.EqualTo(SettingKind.Multiline));

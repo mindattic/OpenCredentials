@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Configuration;
 
 var reportPath = "findings.htm";
-var connectionString = Settings.ResolveConnectionString();
+string? connectionString = null;
 var maxPerProvider = 50;
 var maxRechecks = 100;
 var maxNotices = 25;
@@ -20,7 +20,8 @@ for (var i = 0; i < args.Length; i++)
             if (!TryNextString(args, ref i, out reportPath!)) return 2;
             break;
         case "--connection":
-            if (!TryNextString(args, ref i, out connectionString!)) return 2;
+            if (!TryNextString(args, ref i, out var connectionArg)) return 2;
+            connectionString = connectionArg;
             break;
         case "--max-per-provider":
             if (!TryNextInt(args, ref i, out maxPerProvider)) return 2;
@@ -62,6 +63,17 @@ for (var i = 0; i < args.Length; i++)
             Console.Error.WriteLine($"unknown arg: {args[i]}");
             PrintHelp();
             return 2;
+    }
+}
+
+// --connection wins; else OPENCREDS_DB, the Vault setting, then Vault's Databases entry (mindattic-01).
+if (connectionString is null)
+{
+    try { connectionString = Settings.ResolveConnectionString(); }
+    catch (InvalidOperationException ex)
+    {
+        Console.Error.WriteLine($"error: {ex.Message}");
+        return 2;
     }
 }
 
@@ -278,9 +290,11 @@ static void PrintHelp()
                            auto_inform=true (default 25). --no-notify off.
         --max-per-provider N caps per-needle file fetches per pass (default 50).
 
-        Persistence is the OpenCredentials database in Azure SQL by default,
-        opened with your az login; --connection overrides for any other SQL Server,
-        as does the OPENCREDS_DB env var. The Blazor app reads from the
+        Persistence is the OpenCredentials database on mindattic-01, opened
+        through MindAttic Vault's Databases entry "OpenCredentials" (its password
+        sealed for your Windows user); --connection overrides for any other SQL
+        Server, as do the OPENCREDS_DB env var and the Vault Database setting.
+        The Blazor app reads from the
         same database; both can run concurrently. The .htm report is
         regenerated each pass from the full DB.
 

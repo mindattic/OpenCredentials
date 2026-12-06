@@ -109,8 +109,8 @@ public class OpenCredentialsContext : DbContext
 
 /// <summary>
 /// Lets `dotnet ef` build the context without needing the Web project's host. It opens the same
-/// database the CLI does: OPENCREDS_DB when set, else the MindAttic Vault setting, whose default is
-/// <see cref="Settings.DefaultConnectionString"/>. Production code
+/// database the CLI does (<see cref="Settings.ResolveConnectionString"/>): OPENCREDS_DB when set, else the
+/// MindAttic Vault setting, else Vault's Databases entry OpenCredentials on mindattic-01. Production code
 /// uses AddDbContext / AddDbContextFactory with the appsettings string.
 /// </summary>
 public class OpenCredentialsContextDesignFactory : IDesignTimeDbContextFactory<OpenCredentialsContext>

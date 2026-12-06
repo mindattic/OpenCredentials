@@ -6,16 +6,12 @@ namespace OpenCredentials;
 public static class Settings
 {
     /// <summary>
-    /// The default database for both the CLI scraper and the Blazor app: <c>OpenCredentials</c> on the
-    /// MindAttic Azure SQL server, opened with the developer's own <c>az login</c> (no secret in the
-    /// string, no local SQL Server). Override it in MindAttic Vault (OpenCredentials tab), in Web's
-    /// appsettings.json (ConnectionStrings:OpenCredentials) or via the OPENCREDS_DB env var for the CLI.
+    /// The database both the CLI scraper and the Blazor app open (OC-T52, OC-T101; M.ORCH-T3203): <c>OPENCREDS_DB</c>
+    /// when set, else the Database setting in MindAttic Vault (OpenCredentials tab), else Vault's
+    /// <c>Databases</c> entry <c>OpenCredentials</c> (<c>app_opencredentials</c> on mindattic-01, its password sealed
+    /// in a DPAPI passwordFile, never in a code default or a settings file). There is no code default.
     /// </summary>
-    public const string DefaultConnectionString =
-        "Server=tcp:sql-mindattic-f65744.database.windows.net,1433;Database=OpenCredentials;" +
-        "Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60;MultipleActiveResultSets=True;";
-
-    /// <summary><c>OPENCREDS_DB</c> when set, else the database in MindAttic Vault (OpenCredentials tab).</summary>
+    /// <exception cref="InvalidOperationException">No override and no Vault entry: one line naming the entry.</exception>
     public static string ResolveConnectionString() =>
         OpenCredentialsSettings.ResolveConnection(OpenCredentialsSettings.Load());
 
