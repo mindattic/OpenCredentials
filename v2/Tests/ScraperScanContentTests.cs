@@ -161,10 +161,10 @@ public class ScraperScanContentTests
     [Test]
     public void ModelHint_beyond_200_chars_of_the_match_is_ignored()
     {
-        var before = "gpt-4o" + new string('x', 201) + Key;
+        var before = "gpt-4o" + new string(' ', 201) + Key;
         Assert.That(Scan(before, Pattern(hints: "gpt-4o")).Single().ModelHint, Is.Null);
 
-        var after = Key + new string('x', 201) + "gpt-4o";
+        var after = Key + new string(' ', 201) + "gpt-4o";
         Assert.That(Scan(after, Pattern(hints: "gpt-4o")).Single().ModelHint, Is.Null);
     }
 
