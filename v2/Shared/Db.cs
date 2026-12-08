@@ -232,7 +232,8 @@ public sealed class Db : IDisposable
             ctx.SaveChanges();
             return true;
         }
-        catch (DbUpdateException)
+        // The in-memory provider (used by the tests) reports a duplicate key as ArgumentException.
+        catch (Exception ex) when (ex is DbUpdateException or ArgumentException)
         {
             return false;
         }
