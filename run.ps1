@@ -46,6 +46,7 @@ $Override = @{
     Exe         = 'OpenCredentials.Blazor.exe'
     DebugArgs   = @('--environment', 'Development', '--urls', 'https://localhost:50676;http://localhost:50677')
     ReleaseArgs = @('--urls', 'https://localhost:50676;http://localhost:50677')
+    OpenUrl     = 'https://localhost:50676'               # the Release launcher (start.bat) opens this once the port answers (MAT-T705)
     Plan        = @{ Kind = 'dotnet'; Projects = @(
             "$PSScriptRoot\v2\Blazor\OpenCredentials.Blazor.csproj"
             "$PSScriptRoot\v2\Cli\OpenCredentials.Cli.csproj") }
