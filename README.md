@@ -2,7 +2,7 @@
 # OpenCredentials
 
 <!-- mindattic:showcase -->
-**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/opencredentials/)**
+[![OpenCredentials tour](https://mindattic.com/projects/opencredentials/shots/opencredentials-shot-00.jpg)](https://mindattic.com/projects/opencredentials/)
 <!-- /mindattic:showcase -->
 
 Public-service credential-leak detection for GitHub: find exposed API keys and connection strings, file a courtesy notice with the repo owner, and measure whether the leak gets fixed, without ever storing the secret.
